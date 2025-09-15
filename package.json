@@ -1,26 +1,20 @@
 {
   "dependencies": {
-    "cookie": "^1.0.2",
     "cookie-parser": "^1.4.7",
+    "cookies": "^0.9.1",
     "ejs": "^3.1.10",
     "express": "^5.1.0",
     "mongodb": "^6.19.0",
-    "parser": "^0.1.4"
+    "nodemon": "^3.1.10"
   },
-  "name": "message-app",
+  "name": "chat-app-main",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "node index"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "repository": {
-    "type": "git",
-    "url": "  \"main\": \"index.js\","
-  },
-  "keywords": [
-    "123"
-  ],
+  "keywords": [],
   "author": "",
   "license": "ISC"
 }

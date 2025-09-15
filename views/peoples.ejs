@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Users - Chat App</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    body {
+      height: 100vh;
+      background: linear-gradient(135deg, #66a6ff, #89f7fe);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .users-card {
+      width: 100%;
+      max-width: 600px;
+      height: 90vh;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(15px);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      overflow: hidden;
+    }
+
+    .users-header {
+      background: #66a6ff;
+      color: white;
+      padding: 15px 20px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .users-header i {
+      font-size: 1.8rem;
+      cursor: pointer;
+    }
+
+    #users-list {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .user-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 15px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      color: white;
+      transition: 0.3s;
+    }
+
+    .user-item:hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .user-item h5 {
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .user-item a button {
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background-color: rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="users-card">
+    <div class="users-header">
+      <div><i class="bi bi-chat-dots"></i> ChatApp</div>
+      <div class="d-flex align-items-center gap-3">
+        <i class="bi bi-person-circle"></i>
+        <span><%= user %></span>
+        <a href="/logout" class="btn btn-danger btn-sm">Logout</a>
+      </div>
+    </div>
+
+    <div id="users-list">
+      <% peoples.forEach(item => { %>
+        <div class="user-item">
+          <h5><%= item.userName %></h5>
+          <a href="/chat?rec=<%= item.userName %>">
+            <button class="btn btn-warning btn-sm">Chat</button>
+          </a>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</body>
+
+</html>

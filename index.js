@@ -1,100 +1,114 @@
-const express = require('express');
-const cookieParser = require('cookie-parser');
-const { MongoClient } = require('mongodb');
-const app = express();
+const express = require("express")
+const { MongoClient } = require('mongodb')
+const cookieParser = require("cookie-parser")
 
-const mongoUrl = `mongodb+srv://salih_85:Salih8547@cluster0.k8iohga.mongodb.net/`
-const client = new MongoClient(mongoUrl)
+const app = express()
 
-async function connectToMongoDB() {
-  try {
-    await client.connect()
-    console.log('connection success')
-  } catch (e) {
-    console.log('error')
-    console.log(e)
-  }
+const PORT = 3000
+const HOSTNAME = "localhost"
+const uri = `mongodb+srv://salih_85:Salih8547@cluster0.k8iohga.mongodb.net/`
+
+const client = new MongoClient(uri)
+
+
+app.use(express.urlencoded())
+app.use(express.static("images"))
+app.use(cookieParser())
+
+app.set('view engine', 'ejs')
+
+async function connectMongodb() {
+    try {
+        await client.connect()
+        console.log('connection success')
+    } catch (e) {
+        console.log("there is an error while connecting")
+        console.log(e)
+    }
+
 }
 
-app.set('view engine', 'ejs');
-app.set('views', 'views');
-
-app.use(express.urlencoded());
-app.use(express.json());
-app.use(cookieParser());
-
-app.get('/register', (req, res) => {
-  res.render('register');
-});
-
-app.post('/register', async (req, res) => {
-  const dbUsers = client.db('messageapp').collection('users');
-  await dbUsers.insertOne(req.body);
-  return res.redirect('/login');
-});
-
-app.get('/login', (req, res) => {
-  res.render('login');
-});
-
-app.post('/login', async (req, res) => {
-  const dbUsers = client.db('messageapp').collection('users');
-  const { username, password } = req.body;
-  const user = await dbUsers.findOne({ username, password });
-  if (!user) {
-    return res.redirect('/login');
-  }
-  return res.cookie('user', user.username).redirect('/');
-});
-
 app.get('/', async (req, res) => {
-  if (!req.cookies?.user) {
-    return res.redirect('/login');
-  }
-  const dbUsers = client.db('messageapp').collection('users');
-  const users = await dbUsers.find().toArray();
-  res.render('home', { user: req.cookies.user, users: users });
-});
+    console.log(req.cookies)
+    console.log(req?.cookies?.user?.userName)
+    const userCollection = client.db('nodeMessenger').collection('users')
+    const users = await userCollection.find({}).toArray()
+    if (!req?.cookies?.user?.userName) {
+        return res.redirect("/login")
+    }
+    return res.render('peoples', { peoples: users, user: req.cookies.user.userName })
+
+})
 
 app.get('/chat', async (req, res) => {
-  if (!req.cookies?.user || !req.query?.rec) {
-    return res.redirect('/');
-  }
-  const dbMsgs = client.db('messageapp').collection('msg');
-  const me = req.cookies.user;
-  const rec = req.query.rec;
+    const messageCollection = client.db('nodeMessenger').collection('messenger')
+    const query = {
+        $or: [
+            { sender: req.cookies.user.userName, receiver: req.query.rec },
+            { sender: req.query.rec, receiver: req.cookies.user.userName }
+        ]
+    };
+    const messages = (await messageCollection.find(query).toArray())
 
-  const filter = await dbMsgs.find({
-    $or: [
-      { sender: me, rec: rec },
-      { sender: rec, rec: me }
-    ]
-  }).toArray();
+    if (!(req.cookies.user.userName && req.query.rec)) {
+        return res.redirect("/login")
+    }
 
-  res.render('chat', { msgs: filter, rec, me });
-});
+    return res.render('chat', { messages: messages, users: req.cookies.user.userName, receiver: req.query.rec })
 
-app.post('/chat', async (req, res) => {
-  if (!req.cookies?.user) return res.redirect('/login');
-  const dbMsgs = client.db('messageapp').collection('msg');
+})
 
-  const sender = req.cookies.user;
-  const { rec, text } = req.body;
-  await dbMsgs.insertOne({ sender, rec, text });
-  return res.redirect(`/chat?rec=${rec}`);
-});
+app.post('/message', async (req, res) => {
+    console.log(req.body)
+    const messageCollection = client.db('nodeMessenger').collection('messenger')
+    const result = await messageCollection.insertOne(req.body)
 
-app.get('/logout', (req, res) => {
-  res.clearCookie('user');
-  res.redirect('/login');
-});
+    return res.redirect(`/chat?rec=${req.body.receiver}`)
+})
 
-app.get('/back', (req, res) => {
-  res.redirect('/');
-});
+app.get('/register', (req, res) => {
+    return res.render('register')
+})
+
+app.post('/register',async (req, res) => {
+    console.log(req.body)
+
+    const messageCollection = client.db('nodeMessenger').collection('users')
+    const result = await messageCollection.insertOne(req.body)
+
+    return res.redirect('/login')
+})
+
+app.get('/login', (req, res) => {
+    return res.render('login')
+})
+
+app.post('/login', async (req, res) => {
+    const userCollection = client.db('nodeMessenger').collection('users')
+    res.cookie('user',{userName:req.body.userName})
+    const user = await userCollection.findOne(req.body)
 
 
-app.listen(3000, () => {
-  console.log('Server is running on http://localhost:3000');
-  connectToMongoDB();
-});
+    console.log(req.body)
+    if (!user) {
+        return res.redirect('/login')
+    }
+    return res.redirect(`/`)
+})
+
+app.get('/logout',(req,res)=>{
+    return res.clearCookie('user').redirect('/login')
+})
+
+app.get('/getusers', (req, res) => {
+    return res.json(users)
+})
+
+app.get('/getmessages', (req, res) => {
+    return res.json(messages)
+})
+
+app.listen(PORT, HOSTNAME, () => {
+    console.log(`server is running at: http://${HOSTNAME}:${PORT}`)
+    connectMongodb()
+})
